@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JAMES.CO — Color Signature</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@200;300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0d0d0d;
+    --white: #f5f3ef;
+    --mid:   #7a7672;
+    --line:  rgba(122,118,114,.22);
+    --mono:  'DM Mono', monospace;
+    --sans:  'DM Sans', sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 0.5px solid var(--line);
+    padding-bottom: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .brand {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .subtitle {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--mid);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Input block ── */
+  .input-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: .14em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .example {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(122,118,114,.5);
+    margin-bottom: 14px;
+    letter-spacing: .06em;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0;
+    border: 0.5px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .input-row:focus-within {
+    border-color: rgba(245,243,239,.25);
+  }
+
+  input[type=text] {
+    flex: 1;
+    background: rgba(245,243,239,.04);
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: .06em;
+    padding: 14px 16px;
+    caret-color: var(--white);
+  }
+
+  input::placeholder {
+    color: rgba(122,118,114,.4);
+    font-size: 14px;
+  }
+
+  button.generate {
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 0 20px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+
+  button.generate:hover { background: #e0ddd8; }
+  button.generate:active { background: #ccc9c4; }
+
+  .error {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #c0665a;
+    margin-top: 8px;
+    min-height: 16px;
+    letter-spacing: .04em;
+  }
+
+  /* ── Output ── */
+  #output {
+    margin-top: 2.5rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .4s ease, transform .4s ease;
+    pointer-events: none;
+  }
+
+  #output.visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /* Seed line */
+  .seed-line {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(122,118,114,.45);
+    letter-spacing: .04em;
+    margin-bottom: 1.5rem;
+    word-break: break-all;
+  }
+
+  /* Swatches */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .swatch-color {
+    height: 120px;
+    transition: height .3s ease;
+  }
+
+  .swatch-info {
+    padding: 10px 0 0;
+  }
+
+  .swatch-hex {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--white);
+    letter-spacing: .04em;
+  }
+
+  .swatch-rgb {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--mid);
+    margin-top: 3px;
+    letter-spacing: .02em;
+  }
+
+  /* Gradient bar */
+  .grad-wrap {
+    margin-top: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .grad-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(122,118,114,.45);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  canvas#grad-bar {
+    display: block;
+    width: 100%;
+    height: 6px;
+    border-radius: 1px;
+  }
+
+  /* Copy row */
+  .copy-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .copy-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 1px;
+    border: 0.5px solid var(--line);
+    background: transparent;
+    color: var(--mid);
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: border-color .15s, color .15s;
+  }
+
+  .copy-btn:hover { border-color: rgba(245,243,239,.3); color: var(--white); }
+  .copy-btn.copied { color: #7abf8e; border-color: rgba(122,191,142,.35); }
+
+  /* Footer */
+  footer {
+    margin-top: 3rem;
+    border-top: 0.5px solid var(--line);
+    padding-top: 1rem;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(122,118,114,.35);
+    letter-spacing: .08em;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <span class="brand">JAMES.CO</span>
+    <span class="subtitle">Color Signature</span>
+  </header>
+
+  <div class="input-label">Identificador del blend</div>
+  <div class="example">ej. 03-001 → Season 3, Blend 001</div>
+
+  <div class="input-row">
+    <input type="text" id="txt" placeholder="03-001" autocomplete="off" spellcheck="false"/>
+    <button class="generate" onclick="run()">Generar</button>
+  </div>
+  <div class="error" id="error"></div>
+
+  <div id="output">
+    <div class="seed-line" id="seed-line"></div>
+
+    <div class="swatches" id="swatches"></div>
+
+    <div class="grad-wrap">
+      <div class="grad-label">Gradiente continuo</div>
+      <canvas id="grad-bar" height="6"></canvas>
+    </div>
+
+    <div class="copy-row" id="copy-row"></div>
+  </div>
+
+  <footer>
+    <span>Cosine palette · FNV-1a hash</span>
+    <span id="char-count"></span>
+  </footer>
+
+</div>
+
+<script>
+const TAU = 2 * Math.PI;
+
+function textToBytes(t){ return Array.from(new TextEncoder().encode(t)); }
+
+function fnv1a32(bytes){
+  let h = 0x811c9dc5;
+  for(const b of bytes){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h;
+}
+
+function seedFrom(bytes){
+  return (fnv1a32(bytes) ^ (fnv1a32([...bytes].reverse()) << 16)) >>> 0;
+}
+
+function mulberry32(seed){
+  return () => {
+    seed = (seed + 0x6D2B79F5)|0;
+    let t = Math.imul(seed ^ seed>>>15, 1|seed);
+    t = t + Math.imul(t ^ t>>>7, 61|t) ^ t;
+    return ((t ^ t>>>14) >>> 0) / 4294967296;
+  };
+}
+
+function r(rng,lo,hi){ return lo + rng()*(hi-lo); }
+
+function mkParams(rng){
+  return {
+    a:  [r(rng,.30,.70),r(rng,.30,.70),r(rng,.30,.70)],
+    bv: [r(rng,.20,.45),r(rng,.20,.45),r(rng,.20,.45)],
+    c:  [r(rng,.8,1.8), r(rng,.8,1.8), r(rng,.8,1.8)],
+    d:  [rng(), rng(), rng()]
+  };
+}
+
+function evalP(t,{a,bv,c,d}){
+  const cl = v => Math.max(0,Math.min(1,v));
+  return [
+    cl(a[0]+bv[0]*Math.cos(TAU*(c[0]*t+d[0]))),
+    cl(a[1]+bv[1]*Math.cos(TAU*(c[1]*t+d[1]))),
+    cl(a[2]+bv[2]*Math.cos(TAU*(c[2]*t+d[2])))
+  ];
+}
+
+function toHex(r,g,b){
+  const h = v => Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,'0').toUpperCase();
+  return '#'+h(r)+h(g)+h(b);
+}
+
+let lastColors=[], lastParams=null;
+
+function run(){
+  const text = document.getElementById('txt').value;
+  const err  = document.getElementById('error');
+  if(!text.trim()){ err.textContent='Ingresa un identificador primero.'; return; }
+  err.textContent='';
+
+  const bytes  = textToBytes(text);
+  const seed   = seedFrom(bytes);
+  const rng    = mulberry32(seed);
+  lastParams   = mkParams(rng);
+
+  lastColors = [0,.25,.5,.75].map(t=>{
+    const [r,g,b] = evalP(t,lastParams);
+    return {t, hex:toHex(r,g,b), r, g, b};
+  });
+
+  const hexSnip = bytes.slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('seed-line').textContent =
+    `0x${seed.toString(16).toUpperCase().padStart(8,'0')}  ·  ${bytes.length}B  ·  ${hexSnip}${bytes.length>10?'…':''}`;
+
+  document.getElementById('char-count').textContent = `${text.length} caracteres`;
+
+  renderSwatches();
+  renderGradient();
+  renderCopyRow();
+
+  const out = document.getElementById('output');
+  out.classList.remove('visible');
+  requestAnimationFrame(()=> requestAnimationFrame(()=> out.classList.add('visible')));
+}
+
+function renderSwatches(){
+  document.getElementById('swatches').innerHTML = lastColors.map(col=>{
+    const ri=Math.round(col.r*255), gi=Math.round(col.g*255), bi=Math.round(col.b*255);
+    return `<div class="swatch">
+      <div class="swatch-color" style="background:${col.hex}"></div>
+      <div class="swatch-info">
+        <div class="swatch-hex">${col.hex}</div>
+        <div class="swatch-rgb">${ri} / ${gi} / ${bi}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderGradient(){
+  const canvas = document.getElementById('grad-bar');
+  const W = canvas.offsetWidth || 600;
+  canvas.width = W;
+  const ctx = canvas.getContext('2d');
+  for(let px=0;px<W;px++){
+    const [r,g,b] = evalP(px/(W-1),lastParams);
+    ctx.fillStyle=`rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
+    ctx.fillRect(px,0,1,6);
+  }
+}
+
+function renderCopyRow(){
+  document.getElementById('copy-row').innerHTML =
+    lastColors.map(col=>
+      `<button class="copy-btn" onclick="cp('${col.hex}',this)">${col.hex}</button>`
+    ).join('')+
+    `<button class="copy-btn" onclick="cpAll()">Copiar todos</button>`;
+}
+
+function cp(val,btn){
+  navigator.clipboard.writeText(val);
+  const o=btn.textContent; btn.textContent='copiado'; btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1200);
+}
+
+function cpAll(){
+  navigator.clipboard.writeText(
+    lastColors.map(c=>`${c.hex}  rgb(${Math.round(c.r*255)}, ${Math.round(c.g*255)}, ${Math.round(c.b*255)})`).join('\n')
+  );
+}
+
+document.getElementById('txt').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); run(); }
+});
+</script>
+</body>
+</html>
