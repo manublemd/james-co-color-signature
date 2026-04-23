@@ -407,7 +407,8 @@ function renderGradient(){
   canvas.width = W;
   const ctx = canvas.getContext('2d');
   for(let px=0;px<W;px++){
-    const [r,g,b] = evalP(px/(W-1),lastParams);
+    const t = (px/(W-1)) * 0.75;
+    const [r,g,b] = evalP(t,lastParams);
     ctx.fillStyle=`rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
     ctx.fillRect(px,0,1,6);
   }
